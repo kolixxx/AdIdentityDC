@@ -23,10 +23,20 @@
             <connections>Connections</connections>
             <traffic>Traffic</traffic>
             <logon>Last activity</logon>
-            <shown>Shown</shown>
+            <usersearch>Search: user, IP, alias</usersearch>
+            <showlog>show in log</showlog>
+            <of>of</of>
+            <nomatch>Nothing matches the filter</nomatch>
             <nosessions>No active sessions</nosessions>
             <notraffic>Traffic unavailable</notraffic>
             <log>Firewall log (AD users)</log>
+            <logsearch>Search: user, IP, :port, rule</logsearch>
+            <all>All</all>
+            <blocked>Blocked</blocked>
+            <passed>Passed</passed>
+            <paused>Paused while browsing older rows</paused>
+            <newrows>new</newrows>
+            <totop>back to newest</totop>
             <time>Time</time>
             <source>Source</source>
             <destination>Destination</destination>
