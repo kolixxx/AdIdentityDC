@@ -275,8 +275,7 @@ case "$ACTION" in
             log "skipped configd restart, plugin still runs the previous code"
         fi
         log ""
-        log "First install: open Firewall -> AdIdentity -> Settings in the UI, set the"
-        log "shared token and monitored groups, then press Apply."
-        log "Update: settings are kept; press Ctrl+F5 on the dashboard to load the new widget."
+        log "Next: open Firewall -> AdIdentity -> Settings in the UI, set the shared"
+        log "token and monitored groups, then press Apply."
         ;;
 esac
