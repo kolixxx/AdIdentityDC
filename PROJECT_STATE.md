@@ -1641,6 +1641,9 @@ T11 reboot. T14 (user aliases) — завтра.
 **Сознательно отложено (не блокер выезда):**
 
 - WinRM-живость (D26), WEF, multi-IP, MSI/pkg, rate limit.
+- В конце проекта: GitHub Release с готовым комплектом (zip из `publish/`), в
+  документации установки — «скачать из Releases»; `dotnet publish` оставить как
+  сборку для разработчиков.
 
 **OpenSearch (2026-11-21):** отдельный скрипт `tools/opensearch-export/`
 (PowerShell на хосте коллектора, задача планировщика). Опрашивает
