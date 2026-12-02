@@ -25,6 +25,7 @@ var section = builder.Configuration.GetSection(AgentOptions.SectionName);
 var role = section.GetValue<AgentRole>("Role");
 var useStubCollector = section.GetSection("Events").GetValue<bool>("UseStubCollector");
 var useStubLdap = section.GetSection("Ldap").GetValue<bool>("UseStubResolver");
+var dhcpEnabled = section.GetSection("Dhcp").GetValue("Enabled", false);
 
 // One SCM name on every host. Behavior comes from Role in appsettings, not from
 // the Windows service name (avoids Start-Service failures when Role was mis-read).
@@ -39,10 +40,10 @@ switch (role)
         RegisterSensor(builder.Services, useStubCollector);
         break;
     case AgentRole.Collector:
-        RegisterCollector(builder.Services, useStubLdap);
+        RegisterCollector(builder.Services, useStubLdap, dhcpEnabled);
         break;
     default:
-        RegisterStandalone(builder.Services, useStubCollector, useStubLdap);
+        RegisterStandalone(builder.Services, useStubCollector, useStubLdap, dhcpEnabled);
         break;
 }
 
@@ -51,7 +52,7 @@ var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Ad
 logger.LogInformation("Starting AdIdentity with Role={Role}", role);
 await host.RunAsync();
 
-static void RegisterStandalone(IServiceCollection services, bool useStubCollector, bool useStubLdap)
+static void RegisterStandalone(IServiceCollection services, bool useStubCollector, bool useStubLdap, bool dhcpEnabled)
 {
     services.AddSingleton<ISessionStore, FileSessionStore>();
     if (useStubCollector)
@@ -70,9 +71,10 @@ static void RegisterStandalone(IServiceCollection services, bool useStubCollecto
     services.AddHostedService<AgentApiHost>();
     services.AddHostedService<SessionReconciler>();
     services.AddHostedService<Worker>();
+    RegisterDhcp(services, dhcpEnabled);
 }
 
-static void RegisterCollector(IServiceCollection services, bool useStubLdap)
+static void RegisterCollector(IServiceCollection services, bool useStubLdap, bool dhcpEnabled)
 {
     services.AddSingleton<ISessionStore, FileSessionStore>();
     services.AddSingleton<IngestEventBus>();
@@ -88,6 +90,18 @@ static void RegisterCollector(IServiceCollection services, bool useStubLdap)
         sp.GetRequiredService<IngestEventBus>()));
     services.AddHostedService<SessionReconciler>();
     services.AddHostedService<Worker>();
+    RegisterDhcp(services, dhcpEnabled);
+}
+
+static void RegisterDhcp(IServiceCollection services, bool dhcpEnabled)
+{
+    if (!dhcpEnabled)
+    {
+        return;
+    }
+
+    services.AddSingleton<IDhcpLeaseReader, PowerShellDhcpLeaseReader>();
+    services.AddHostedService<DhcpLeaseWorker>();
 }
 
 static void RegisterSensor(IServiceCollection services, bool useStubCollector)

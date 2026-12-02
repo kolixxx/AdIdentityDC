@@ -102,6 +102,7 @@ public sealed class AgentOptions
     public List<string> MonitoredGroups { get; set; } = new();
     public LdapOptions Ldap { get; set; } = new();
     public EventFilterOptions Events { get; set; } = new();
+    public DhcpOptions Dhcp { get; set; } = new();
 }
 
 public sealed class LdapOptions
@@ -140,6 +141,19 @@ public sealed class LdapOptions
     /// Cache user→groups lookups (seconds). 0 disables cache.
     /// </summary>
     public int CacheSeconds { get; set; } = 600;
+}
+
+public sealed class DhcpOptions
+{
+    /// <summary>
+    /// Watch the DHCP server on this same machine and drop a session when its
+    /// address is given to another MAC, or when that lease disappears.
+    /// Off by default. Static addresses have no lease and are left alone.
+    /// </summary>
+    public bool Enabled { get; set; }
+
+    /// <summary>How often to read active leases, in seconds. Minimum 5.</summary>
+    public int PollSeconds { get; set; } = 15;
 }
 
 public sealed class EventFilterOptions
